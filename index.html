@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Penyiasat Tatabahasa</title>
+<meta name="claude:search" content="Permainan siasatan digital untuk latihan tatabahasa Bahasa Melayu Tingkatan 3. Murid memilih bukti betul bagi setiap kes ayat, hasil disimpan dan guru boleh melihat laporan setiap murid.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f1ea; --surface: #ffffff; --ink: #1f2430; --muted: #6b7280;
+  --accent: #1d4ed8; --ok: #15803d; --bad: #b91c1c; --gold: #b45309; --line: #d6d3cb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #161a22; --surface: #1f2530; --ink: #e8eaf0; --muted: #9aa3b2;
+    --accent: #60a5fa; --ok: #4ade80; --bad: #f87171; --gold: #fbbf24; --line: #343c4b;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161a22; --surface: #1f2530; --ink: #e8eaf0; --muted: #9aa3b2;
+  --accent: #60a5fa; --ok: #4ade80; --bad: #f87171; --gold: #fbbf24; --line: #343c4b;
+}
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+*, *::before, *::after { box-sizing: inherit; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.55; min-height: 100vh; }
+.wrap { max-width: 600px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+h2 { font-size: 1.2rem; margin: 0 0 6px; }
+h3 { font-size: 1rem; margin: 18px 0 8px; }
+.sub { color: var(--muted); margin: 0 0 14px; font-size: .92rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+input[type=text] { width: 100%; padding: 12px; font: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); margin-bottom: 14px; }
+select { padding: 10px; font: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); margin-bottom: 12px; width: 100%; }
+.btn { appearance: none; border: 0; border-radius: 10px; padding: 12px 16px; font: inherit; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; width: 100%; margin-top: 4px; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.btn:disabled { opacity: .45; cursor: default; }
+.ralat { color: var(--bad); font-size: .92rem; min-height: 1.2em; margin: 6px 0 0; }
+.progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+.progress > div { height: 100%; background: var(--accent); transition: width .3s; }
+.meta { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 12px; }
+.clue { font-size: 1.12rem; line-height: 1.7; padding: 14px; border-radius: 10px; background: var(--bg); border-left: 4px solid var(--gold); margin: 0 0 14px; }
+.skill { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 99px; color: var(--gold); border: 1px solid var(--gold); margin-bottom: 8px; }
+.opts { display: grid; gap: 10px; }
+.opt { text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, var(--surface)); }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, var(--surface)); }
+.explain { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--bg); font-size: .95rem; }
+.row { display: flex; gap: 10px; margin-top: 14px; }
+.row > * { flex: 1; }
+.ringkas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; text-align: center; }
+.ringkas > div { background: var(--bg); border-radius: 10px; padding: 10px 6px; font-size: .8rem; color: var(--muted); }
+.ringkas span { display: block; font-size: 1.15rem; font-weight: 700; color: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+td, th { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; min-width: 80px; }
+.bar > div { height: 100%; background: var(--ok); }
+ul.kesilapan { padding-left: 18px; margin: 0; }
+ul.kesilapan li { margin-bottom: 10px; font-size: .92rem; }
+.senarai { list-style: none; padding: 0; margin: 0; }
+.senarai li { border-bottom: 1px solid var(--line); }
+.senarai button { width: 100%; text-align: left; background: none; border: 0; color: var(--ink); font: inherit; padding: 10px 4px; cursor: pointer; }
+.senarai button:hover { color: var(--accent); }
+.status { font-size: .92rem; padding: 10px 12px; border-radius: 10px; background: var(--bg); margin-bottom: 14px; }
+pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); padding: 10px; border-radius: 8px; font-size: .78rem; max-height: 180px; overflow: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="s-mula">
+    <h1>🔎 Penyiasat Tatabahasa</h1>
+    <p class="sub">Tujuh kes ayat telah dirosakkan. Kumpul bukti tatabahasa yang betul untuk menyelesaikan setiap kes.</p>
+    <div class="card">
+      <label for="nama">Nama penyiasat</label>
+      <input type="text" id="nama" maxlength="40" placeholder="Contoh: Aisyah">
+      <label for="kelas">Kelas</label>
+      <input type="text" id="kelas" maxlength="20" placeholder="Contoh: 3 Amanah">
+      <button class="btn" id="btn-mula">Mulakan siasatan</button>
+      <p class="ralat" id="ralat"></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Untuk guru</h3>
+      <button class="btn ghost" id="btn-guru">Buka laporan guru</button>
+    </div>
+  </section>
+
+  <section id="s-main" hidden>
+    <div class="progress"><div id="bar" style="width:0%"></div></div>
+    <div class="meta"><span id="kes-no"></span><span id="skor"></span></div>
+    <div class="card">
+      <span class="skill" id="skill-tag"></span>
+      <p class="clue" id="soalan"></p>
+      <div class="opts" id="pilihan"></div>
+      <div id="penjelasan" class="explain" hidden></div>
+      <p id="petunjuk-teks" class="sub" style="margin:12px 0 0" hidden></p>
+      <div class="row">
+        <button class="btn ghost" id="btn-petunjuk">Petunjuk</button>
+        <button class="btn" id="btn-seterusnya" disabled>Seterusnya</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-laporan" hidden>
+    <div id="status-simpan" class="status"></div>
+    <div id="laporan-murid"></div>
+    <div class="card">
+      <h3 style="margin-top:0">Salinan data</h3>
+      <p class="sub">Gunakan jika hasil tidak dapat dihantar kepada guru.</p>
+      <button class="btn ghost" id="btn-salin">Salin data JSON</button>
+    </div>
+    <button class="btn" id="btn-semula">Siasatan baharu</button>
+  </section>
+
+  <section id="s-guru" hidden>
+    <h1>Laporan Guru</h1>
+    <p class="sub" id="guru-info">Memuatkan...</p>
+    <div class="card">
+      <label for="tapis-kelas">Tapis mengikut kelas</label>
+      <select id="tapis-kelas"></select>
+      <ul class="senarai" id="senarai-murid"></ul>
+    </div>
+    <div id="laporan-guru"></div>
+    <button class="btn ghost" id="btn-tutup-guru">Kembali</button>
+  </section>
+
+</div>
+
+<script>
+const KES = [
+  { skill: "Kata kerja transitif", soalan: "Adik ____ buku cerita itu di perpustakaan semalam.", pilihan: ["membaca", "baca", "dibaca", "bacaan"], betul: 0,
+    petunjuk: "Kata kerja transitif memerlukan objek. Perhatikan awalan me- yang sesuai dengan kata 'buku'.",
+    penjelasan: "Membaca ialah kata kerja aktif dengan awalan me- dan diikuti objek 'buku'. 'Dibaca' ialah bentuk pasif, dan 'baca' tanpa awalan tidak sesuai dalam ayat ini." },
+  { skill: "Imbuhan kata kerja", soalan: "Pelajar itu berjaya ____ pertandingan syarahan peringkat sekolah.", pilihan: ["memenangi", "memenangkan", "menang", "kemenangan"], betul: 0,
+    petunjuk: "Akhiran -i digunakan apabila kata kerja diikuti objek yang menjadi tempat berlakunya perbuatan.",
+    penjelasan: "Memenangi ialah bentuk yang betul kerana pertandingan ialah objek yang 'dimenangi'. Akhiran -kan membawa maksud menyebabkan sesuatu, jadi 'memenangkan' kurang tepat di sini." },
+  { skill: "Kata hubung", soalan: "Dia rajin belajar setiap malam, ____ keputusannya masih kurang memuaskan.", pilihan: ["tetapi", "dan", "lalu", "kerana"], betul: 0,
+    petunjuk: "Ayat ini menunjukkan dua idea yang bertentangan.",
+    penjelasan: "Tetapi ialah kata hubung pertentangan yang menghubungkan usaha rajin dengan keputusan yang kurang memuaskan. 'Dan' menunjukkan penambahan dan 'kerana' menunjukkan sebab." },
+  { skill: "Kata adjektif", soalan: "Pemandangan dari puncak bukit itu sangat ____ sehingga semua orang kagum.", pilihan: ["indah", "keindahan", "mengindahkan", "berindah"], betul: 0,
+    petunjuk: "Selepas 'sangat' biasanya diikuti kata adjektif, bukan kata nama.",
+    penjelasan: "Indah ialah adjektif yang diletakkan selepas penguat 'sangat'. 'Keindahan' ialah kata nama, jadi ia tidak sesuai di sini." },
+  { skill: "Kata sendi nama", soalan: "Beg sekolah itu diletakkan ____ atas meja guru.", pilihan: ["di", "ke", "dari", "pada"], betul: 0,
+    petunjuk: "Kata sendi yang menunjukkan kedudukan tetap sesuatu benda.",
+    penjelasan: "Di ialah kata sendi nama yang menunjukkan lokasi. 'Ke' menunjukkan arah, dan 'dari' menunjukkan asal." },
+  { skill: "Ayat pasif", soalan: "Surat jemputan itu ____ oleh ayah semalam.", pilihan: ["ditulis", "menulis", "tulis", "penulisan"], betul: 0,
+    petunjuk: "Dalam ayat pasif, kata kerja mengambil awalan di-.",
+    penjelasan: "Ditulis ialah bentuk pasif kerana subjek 'surat' menerima tindakan. 'Menulis' ialah bentuk aktif." },
+  { skill: "Ayat tanya", soalan: "____ kamu akan pergi ke pasar raya esok?", pilihan: ["Bila", "Siapa", "Apa", "Mengapa"], betul: 0,
+    petunjuk: "Cari kata tanya yang merujuk kepada waktu.",
+    penjelasan: "Bila ialah kata tanya untuk masa. 'Siapa' untuk orang, 'apa' untuk benda, dan 'mengapa' untuk sebab." }
+];
+
+const TINDAKAN = {
+  Cemerlang: "Murid menguasai tatabahasa dengan baik. Beri aktiviti pengayaan ayat yang lebih kompleks.",
+  Sederhana: "Murid menguasai sebahagian besar kemahiran. Beri latihan pembetulan ayat untuk kemahiran yang lemah.",
+  Lemah: "Murid memerlukan bimbingan individu. Ulang penjelasan dan semak semula kemahiran yang lemah sebelum pentaksiran seterusnya."
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tahapDari = s => s >= 6 ? "Cemerlang" : s >= 4 ? "Sederhana" : "Lemah";
+const tanpaMasa = (p, ms = 10000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("masa tamat")), ms))]);
+const KUNCI_LOCAL = "penyiasat-hasil-peranti";
+
+let S = {}, DB = null, UID = null, sambungan = null, dataTerakhir = null, rekodGuru = [];
+
+function tunjuk(id) {
+  ["s-mula", "s-main", "s-laporan", "s-guru"].forEach(x => $(x).hidden = x !== id);
+  window.scrollTo(0, 0);
+}
+
+// Sambungan pangkalan data dan pengenalan pengguna dicuba sekali sahaja.
+function sambung() {
+  if (!sambungan) {
+    sambungan = (async () => {
+      try {
+        if (typeof claude === "undefined") return;
+        const [db, user] = await Promise.all([tanpaMasa(claude.use("db")), tanpaMasa(claude.use("user"))]);
+        DB = db || null;
+        if (user) {
+          try {
+            // Hanya id yang disimpan, bukan nama. Id setiap akaun digunakan sebagai nama fail hasilnya.
+            UID = await tanpaMasa(user.id());
+          } catch (e) { UID = null; }
+        }
+      } catch (e) { DB = null; UID = null; }
+    })();
+  }
+  return sambungan;
+}
+
+function mula() {
+  const nama = $("nama").value.trim(), kelas = $("kelas").value.trim();
+  if (!nama || !kelas) { $("ralat").textContent = "Sila isi nama dan kelas sebelum memulakan."; return; }
+  $("ralat").textContent = "";
+  S = { nama, kelas, idx: 0, skor: 0, jawapan: [], bantu: [], sudah: false };
+  sambung();
+  tunjuk("s-main");
+  paparKes();
+}
+
+function paparKes() {
+  const k = KES[S.idx];
+  S.sudah = false;
+  $("bar").style.width = (S.idx / KES.length * 100) + "%";
+  $("kes-no").textContent = `Kes ${S.idx + 1} daripada ${KES.length}`;
+  $("skor").textContent = `Bukti: ${S.skor}`;
+  $("skill-tag").textContent = k.skill;
+  $("soalan").textContent = k.soalan;
+  const box = $("pilihan");
+  box.innerHTML = "";
+  k.pilihan.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = p;
+    b.onclick = () => jawab(i);
+    box.appendChild(b);
+  });
+  $("penjelasan").hidden = true;
+  $("petunjuk-teks").hidden = true;
+  $("btn-petunjuk").disabled = !!S.bantu[S.idx];
+  $("btn-seterusnya").disabled = true;
+  $("btn-seterusnya").textContent = S.idx === KES.length - 1 ? "Lihat laporan" : "Seterusnya";
+}
+
+function jawab(i) {
+  if (S.sudah) return;
+  S.sudah = true;
+  const k = KES[S.idx];
+  const betul = i === k.betul;
+  const btns = document.querySelectorAll(".opt");
+  btns.forEach(b => b.disabled = true);
+  btns[k.betul].classList.add("right");
+  if (!betul) btns[i].classList.add("wrong");
+  if (betul) S.skor++;
+  S.jawapan[S.idx] = { dipilih: k.pilihan[i], betul };
+  $("penjelasan").textContent = (betul ? "✔ Bukti tepat. " : "✘ Belum tepat. ") + k.penjelasan;
+  $("penjelasan").hidden = false;
+  $("skor").textContent = `Bukti: ${S.skor}`;
+  $("btn-seterusnya").disabled = false;
+  $("btn-petunjuk").disabled = true;
+}
+
+function petunjuk() {
+  S.bantu[S.idx] = true;
+  $("petunjuk-teks").textContent = "Petunjuk: " + KES[S.idx].petunjuk;
+  $("petunjuk-teks").hidden = false;
+  $("btn-petunjuk").disabled = true;
+}
+
+function seterusnya() {
+  if (S.idx < KES.length - 1) { S.idx++; paparKes(); }
+  else selesai();
+}
+
+function binaData() {
+  const kemahiran = {};
+  const jawapan = KES.map((k, i) => {
+    const r = S.jawapan[i];
+    const betul = r ? r.betul : false;
+    kemahiran[k.skill] = kemahiran[k.skill] || { betul: 0, jumlah: 0 };
+    kemahiran[k.skill].jumlah++;
+    if (betul) kemahiran[k.skill].betul++;
+    return {
+      kes: i + 1, kemahiran: k.skill, soalan: k.soalan,
+      dipilih: r ? r.dipilih : "(tidak dijawab)",
+      jawapan_betul: k.pilihan[k.betul],
+      betul, dibantu: !!S.bantu[i], penjelasan: k.penjelasan
+    };
+  });
+  return {
+    nama: S.nama, kelas: S.kelas, tarikh: new Date().toISOString(),
+    skor: S.skor, jumlah: KES.length,
+    peratus: Math.round(S.skor / KES.length * 100),
+    tahap: tahapDari(S.skor),
+    dibantu: S.bantu.filter(Boolean).length,
+    kemahiran, jawapan
+  };
+}
+
+function htmlLaporan(d) {
+  const kem = Object.entries(d.kemahiran).map(([n, v]) => {
+    const p = Math.round(v.betul / v.jumlah * 100);
+    return `<tr><td>${esc(n)}</td><td>${v.betul}/${v.jumlah}</td><td><div class="bar"><div style="width:${p}%"></div></div></td></tr>`;
+  }).join("");
+  const lemah = Object.entries(d.kemahiran).filter(([, v]) => v.betul < v.jumlah).map(([n]) => esc(n));
+  const salah = d.jawapan.filter(j => !j.betul).map(j =>
+    `<li><b>Kes ${j.kes}: ${esc(j.kemahiran)}</b><br>Jawapan murid: "${esc(j.dipilih)}"<br>Jawapan betul: <b>${esc(j.jawapan_betul)}</b><br>${esc(j.penjelasan)}</li>`
+  ).join("");
+  const tarikh = new Date(d.tarikh).toLocaleString("ms-MY", { dateStyle: "medium", timeStyle: "short" });
+  return `
+    <div class="card">
+      <h2>Laporan Siasatan</h2>
+      <p class="sub">Nama: <b>${esc(d.nama)}</b> · Kelas: ${esc(d.kelas)} · ${esc(tarikh)}</p>
+      <div class="ringkas">
+        <div><span>${d.skor}/${d.jumlah}</span>bukti tepat</div>
+        <div><span>${d.peratus}%</span>peratus</div>
+        <div><span>${esc(d.tahap)}</span>tahap prestasi</div>
+      </div>
+      <h3>Penguasaan mengikut kemahiran</h3>
+      <table>${kem}</table>
+      <h3>Tindakan susulan</h3>
+      <p>${esc(TINDAKAN[d.tahap])}${lemah.length ? " Kemahiran yang perlu diperkukuh: " + lemah.join(", ") + "." : " Semua kemahiran dikuasai."}</p>
+      <p class="sub">Petunjuk digunakan: ${d.dibantu} daripada ${d.jumlah} kes.</p>
+      <h3>Kesilapan dan pembetulan</h3>
+      <ul class="kesilapan">${salah || "<li>Tiada kesilapan. Tahniah!</li>"}</ul>
+    </div>`;
+}
+
+async function selesai() {
+  const d = binaData();
+  dataTerakhir = d;
+  $("laporan-murid").innerHTML = htmlLaporan(d);
+  tunjuk("s-laporan");
+  $("status-simpan").textContent = "Menyimpan hasil...";
+  await sambung();
+  if (DB && UID) {
+    try {
+      await tanpaMasa(DB.doc("hasil/" + UID).set(d));
+      $("status-simpan").textContent = "✔ Hasil anda telah dihantar kepada guru.";
+      return;
+    } catch (e) { /* jatuh ke simpanan peranti */ }
+  }
+  const local = JSON.parse(localStorage.getItem(KUNCI_LOCAL) || "[]");
+  local.push({ id: "peranti-" + Date.now(), ...d });
+  try { localStorage.setItem(KUNCI_LOCAL, JSON.stringify(local)); } catch (e) {}
+  $("status-simpan").textContent = DB && !UID
+    ? "Hasil belum dihantar kerana anda belum log masuk ke Claude. Hasil disimpan dalam peranti ini."
+    : "Hasil belum dapat dihantar kepada pangkalan data. Hasil disimpan dalam peranti ini dan boleh disalin di bawah.";
+}
+
+async function bukaGuru() {
+  tunjuk("s-guru");
+  $("laporan-guru").innerHTML = "";
+  $("guru-info").textContent = "Memuatkan rekod...";
+  await sambung();
+  let senarai = [];
+  if (DB) {
+    try {
+      const snap = await tanpaMasa(DB.collection("hasil").get());
+      senarai = snap.docs.map(x => ({ id: x.id, ...x.data() }));
+      $("guru-info").textContent = `${senarai.length} rekod dimuat daripada pangkalan data.`;
+    } catch (e) {
+      $("guru-info").textContent = "Halaman ini hanya boleh dilihat sepenuhnya oleh pemilik. Rekod dalam peranti ini sahaja dipaparkan.";
+    }
+  } else {
+    $("guru-info").textContent = "Anda belum log masuk. Hanya rekod dalam peranti ini dipaparkan.";
+  }
+  const local = JSON.parse(localStorage.getItem(KUNCI_LOCAL) || "[]");
+  senarai = senarai.concat(local);
+  senarai.sort((a, b) => (b.tarikh || "").localeCompare(a.tarikh || ""));
+  rekodGuru = senarai;
+
+  const kelasSet = [...new Set(senarai.map(s => s.kelas).filter(Boolean))].sort();
+  $("tapis-kelas").innerHTML = `<option value="">Semua kelas</option>` + kelasSet.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join("");
+  paparSenarai();
+}
+
+function paparSenarai() {
+  const tapis = $("tapis-kelas").value;
+  const senarai = rekodGuru.filter(r => !tapis || r.kelas === tapis);
+  $("senarai-murid").innerHTML = senarai.length
+    ? senarai.map(r => {
+        const i = rekodGuru.indexOf(r);
+        const tarikh = new Date(r.tarikh).toLocaleDateString("ms-MY");
+        return `<li><button data-i="${i}">${esc(r.nama)} · ${esc(r.kelas)} · ${r.skor}/${r.jumlah} (${esc(r.tahap)}) · ${esc(tarikh)}</button></li>`;
+      }).join("")
+    : "<li class='sub' style='padding:10px 4px'>Tiada rekod lagi.</li>";
+  $("laporan-guru").innerHTML = "";
+}
+
+$("btn-mula").onclick = mula;
+$("btn-petunjuk").onclick = petunjuk;
+$("btn-seterusnya").onclick = seterusnya;
+$("btn-guru").onclick = bukaGuru;
+$("btn-tutup-guru").onclick = () => tunjuk("s-mula");
+$("tapis-kelas").onchange = paparSenarai;
+$("senarai-murid").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  $("laporan-guru").innerHTML = htmlLaporan(rekodGuru[+b.dataset.i]);
+  $("laporan-guru").scrollIntoView({ behavior: "smooth" });
+});
+$("btn-salin").onclick = () => {
+  navigator.clipboard?.writeText(JSON.stringify(dataTerakhir, null, 2));
+  $("btn-salin").textContent = "Disalin ✔";
+};
+$("btn-semula").onclick = () => {
+  $("btn-salin").textContent = "Salin data JSON";
+  tunjuk("s-mula");
+};
+</script>
+</body>
+</html>
